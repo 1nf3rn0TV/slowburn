@@ -54,16 +54,31 @@ Everything a store form asks for. The zips come from `npm run build`.
 
 ## Firefox Add-ons
 
-**Licence:** MIT
-**Data collection:** None (also declared in the manifest)
+Start at https://addons.mozilla.org/developers/addon/submit/distribution. In the order the form asks:
+
+| Question | Answer |
+| --- | --- |
+| How to distribute | On this site |
+| Upload | `dist/slowburn-firefox.zip` |
+| Platforms | Firefox. Leave Firefox for Android unticked: it was never tried there. |
+| Do you need to submit source code? | Yes, `dist/slowburn-source.zip` |
+| Name, summary, description | The texts above |
+| Experimental / requires payment | Leave both unticked |
+| Category | Photos, Music & Videos |
+| Support email | Leave empty, it would be public |
+| Support website | https://github.com/1nf3rn0TV/slowburn/issues |
+| Licence | MIT |
+| Privacy policy | Leave unticked. Mozilla asks for one only when data leaves the device, and none does. |
 
 **Notes for the reviewer:**
 
-> The code is bundled with esbuild and minified. To reproduce the zip with Node 24: `npm ci`, then `npm run build`. The result is `dist/slowburn-firefox.zip`. Source: https://github.com/1nf3rn0TV/slowburn
-> page.js runs in the page's own world because players on these sites are often created with `new Audio()` and never added to the page. It reads the player and the media session title, and sends nothing over the network.
-> To test: play any YouTube video, open the panel, choose Slowed.
+> The code is bundled and minified with esbuild. The source archive rebuilds to a byte-identical zip: with Node 24, run `npm ci`, then `npm run build`. The result is `dist/slowburn-firefox.zip`. Public source: https://github.com/1nf3rn0TV/slowburn
+>
+> page.js runs in the page's own world because players on these sites are often created with new Audio() and never added to the page. It finds the player, changes its speed and routes it through Web Audio. It sends nothing over the network. The panel reads the song's title, artist and cover from the page to display them.
+>
+> To test: play any YouTube video, open the panel from the toolbar, choose Slowed.
 
-Upload the repository as the source archive: `git archive --format=zip -o dist/slowburn-source.zip HEAD`
+Make the source archive from the same commit: `git archive --format=zip -o dist/slowburn-source.zip HEAD`
 
 ## After approval
 

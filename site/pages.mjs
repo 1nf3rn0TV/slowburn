@@ -35,7 +35,7 @@ ${k.demo('slowed')}</div>
 <div class="card"><h3 class="h3">Save your own mixes</h3><p>Name a sound you like and it waits in the Saved tab. As many as you want.</p></div>
 <div class="card"><h3 class="h3">Hands on the keyboard</h3><ul class="caps"><li>${cap('alt', 'Alt')}${cap('shift', 'Shift')}${cap('s', 'S')}<span>on or off</span></li><li>${cap('alt', 'Alt')}${cap('shift', 'Shift')}${cap('comma', ',')}${cap('period', '.')}<span>slower, faster</span></li><li>${cap('alt', 'Alt')}${cap('shift', 'Shift')}${cap('p', 'P')}<span>next preset</span></li></ul></div></div></section>
 
-<section class="rant rise" id="paywall"><h2>If you paywall this, <em>shame on you<svg viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 9C70 3 180 2 296 7"/><path pathLength="1" d="M22 15C110 9 200 9 276 13"/></svg></em></h2>
+<section class="rant rise" id="paywall"><h2>If you paywall this, <em>shame on you<svg viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C70 3 180 2 296 7"/><path d="M22 15C110 9 200 9 276 13"/></svg></em></h2>
 <div class="letter"><p>Take it. Fork it, rename it, rip it apart, put it in your own thing. That's what open source is for.</p>
 <p>But don't you dare stick a price on it. And I'm not saying that because it's my work, I really don't care about that. Look at what you'd be charging for: a song, slower, with some reverb. The browser can already do it. Someone's in bed at 3am, they just want their song to hit a bit harder, and you turn up asking for a card number? That's a hateful thing to do to people.</p>
 <p><b>Nobody should have to pay to make a song sound nice in their own headphones.</b></p>
