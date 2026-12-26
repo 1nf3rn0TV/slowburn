@@ -25,9 +25,9 @@ ${k.demo('slowed')}</div>
 <section class="get rise" id="download" aria-label="Downloads"><div class="card">${k.downloads()}</div></section>
 
 <section class="rise" id="sounds"><h2>Twelve sounds, one tap each</h2>
-<p class="lead">Pick one and the demo plays it. The picture is that same song, measured after the effect.</p>
+<p class="lead">Pick one and the demo plays it. The picture is Night Owl, the first song, measured after the effect.</p>
 <div class="sounds"><div class="card sounds-list"><i class="sounds-pick"></i>${[{ id: 'original', name: 'Original', icon: 'music', hint: 'The song as it was made' }, ...k.presets].map((p) => `<button type="button" data-sound="${p.id}" data-title="${p.name}" aria-pressed="false">${k.icon(p.icon)}${p.name}</button>`).join('')}</div>
-<figure class="spec"><img src="${r}spectra/original.webp" alt="Spectrogram of the demo song" width="960" height="420" loading="lazy" decoding="async" data-lit><img alt="" width="960" height="420" decoding="async"><figcaption><b>Original</b>Time runs right, pitch runs up, brighter is louder.</figcaption></figure></div></section>
+<figure class="spec"><img src="${r}spectra/original.webp" alt="Spectrogram of Night Owl, Original" width="960" height="420" loading="lazy" decoding="async" data-lit><canvas aria-hidden="true"></canvas><figcaption><b><span class="spec-name">Original</span><span class="spec-state" aria-hidden="true"><i></i>${k.icon('check')}</span></b>Time runs right, pitch runs up, brighter is louder.</figcaption></figure></div></section>
 
 <section class="rise" id="free"><h2>There is no Pro version</h2>
 <p class="lead">Some extensions keep effects for a paid plan. Here, bass boost, 8D and saved mixes come with the download.</p>
@@ -50,19 +50,23 @@ ${k.demo('slowed')}</div>
 
 <section class="ask rise" id="faq"><div><h2>Questions</h2><p class="lead">Something else? Ask on <a href="${k.REPO}/issues">GitHub</a>.</p></div>${acc(k)}</section>
 
+<section class="review rise" id="review"><h2>Already using it?</h2><p class="lead">A review helps other people find it.</p><div data-stars></div></section>
+
 <section class="end rise"><h2>Put it on and <em>slow down</em></h2><p class="lead">One download, no sign-up.</p><div class="acts">${k.main()}</div></section>`,
   },
   {
     path: 'slowed-and-reverb-maker/', name: 'Slowed and reverb maker', title: 'Slowed and Reverb Maker: Free, No Upload | Slowburn',
-    description: 'Turn your own mp3 or wav into slowed + reverb, nightcore or 8D audio and download it as WAV. Free, no account, and the file never leaves your device.',
+    description: 'Trim your own mp3 or wav, make it slowed + reverb, nightcore or 8D, and download it as WAV. Free, no account, and the file never leaves your device.',
     ld: [{ '@type': 'WebApplication', name: 'Slowburn slowed and reverb maker', applicationCategory: 'MultimediaApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }],
     body: () => `
 <div class="page page-grid"><article class="prose"><h1>Slowed and reverb maker</h1>
-<p>Drop in a song you have, pick a sound, download it as a WAV. The work happens in this tab, so your file is never uploaded.</p>
+<p>Drop in a song you have, keep the part you want, pick a sound and download it as a WAV. The work happens in this tab, so your file is never uploaded.</p>
 <label class="drop">${k.icon('upload')}<b>Choose a song</b><span>or drop it anywhere on this page</span><input type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac"></label>
+<div class="cut" hidden><div class="cut-head"><b class="cut-span"></b><button class="cut-reset" type="button" disabled>${k.icon('rotate')}Whole song</button><span class="cut-size">${k.icon('scissors')}<b class="cut-len"></b></span></div>
+<div class="cut-box"><canvas></canvas><i role="slider" tabindex="0" aria-label="Start of the cut"></i><i role="slider" tabindex="0" aria-label="End of the cut"></i><div class="sl-tip" aria-hidden="true"><b></b></div></div></div>
 <button class="key make-save" type="button" disabled>${k.icon('download')}Download WAV</button><p class="make-note" role="status">Pick a file to begin.</p>
 <h2>What the settings do</h2>
-<ul><li><b>Slowed</b> plays the song at 0.82x, which also lowers the pitch, then adds a medium room.</li><li><b>Speed</b> changes both length and pitch, like a tape machine. <b>Keep the key</b> in the Mixer holds the pitch still.</li><li><b>Reverb</b> is how much of the room you hear. <b>Room size</b> is how long it rings.</li><li><b>Save</b> a mix here and it is there the next time you open this page.</li></ul>
+<ul><li><b>Trim</b> with the two handles, or take the middle and slide the whole cut. When a handle is selected, the arrow keys move it a tenth of a second.</li><li><b>Slowed</b> plays the song at 0.82x, which also lowers the pitch, then adds a medium room.</li><li><b>Speed</b> changes both length and pitch, like a tape machine. <b>Keep the key</b> in the Mixer holds the pitch still.</li><li><b>Reverb</b> is how much of the room you hear. <b>Room size</b> is how long it rings.</li><li><b>Save</b> a mix here and it is there the next time you open this page.</li></ul>
 <h2>Which files work</h2><p>Anything your browser can play: mp3, m4a, wav, ogg and flac in current versions of Chrome, Edge and Firefox. Long recordings need a lot of memory, so an hour-long mix may be too much for one tab.</p>
 <h2>Before you share it</h2><p>Changing a song does not make it yours. If you want to post an edit, check that the artist or label allows it.</p></article>${k.demo('slowed', 'maker')}</div>`,
   },

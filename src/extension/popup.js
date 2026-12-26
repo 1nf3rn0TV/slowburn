@@ -1,9 +1,27 @@
 import { createPanel } from '../core/panel.js';
 import { cleanMix } from '../core/mix.js';
+import { REPO } from '../core/stars.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
 
-const s = await api.storage.local.get(['on', 'mix', 'saved']);
+// Reviews belong to the store this copy came from, which a browser's name can't
+// tell: Edge also installs from Chrome's store. A copy that came from no store
+// has no page to be reviewed on.
+async function review() {
+  const me = await api.management?.getSelf?.().catch(() => null);
+  const from = api.runtime.getManifest().update_url ?? '';
+  const { id } = api.runtime;
+  const shop = me?.installType !== 'normal' ? null
+    : api.runtime.getURL('').startsWith('moz') ? ['Firefox Add-ons', 'https://addons.mozilla.org/firefox/addon/slowburn-slowed-reverb/reviews/']
+    : /microsoft/.test(from) ? ['Edge Add-ons', `https://microsoftedge.microsoft.com/addons/detail/${id}`]
+    : /google/.test(from) ? ['the Chrome Web Store', `https://chromewebstore.google.com/detail/${id}/reviews`]
+    : null;
+  return shop
+    ? { where: shop[0], href: shop[1], note: `Tap the stars to review it on ${shop[0]}` }
+    : { where: 'GitHub', href: REPO, note: 'This copy is not from a store, so the stars open GitHub' };
+}
+
+const [s, rate] = await Promise.all([api.storage.local.get(['on', 'mix', 'saved']), review()]);
 const [tab] = await api.tabs.query({ active: true, currentWindow: true });
 const seen = new Map();
 let port = null;
@@ -15,6 +33,7 @@ const panel = createPanel(document.getElementById('panel'), {
   on: s.on === true,
   mix: s.mix,
   saved: Array.isArray(s.saved) ? s.saved.map((x) => ({ name: String(x.name), mix: cleanMix(x.mix) })) : [],
+  rate,
   onChange(next) {
     // The tab hears a drag as it happens; storage only hears where it ends up.
     queued = next;

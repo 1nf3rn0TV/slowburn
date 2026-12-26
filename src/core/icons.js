@@ -39,6 +39,8 @@ const ICONS = {
   "brand-spotify": "<path stroke='none' d='M0 0h24v24H0z' fill='none' /><path d='M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0' /><path d='M8 11.973c2.5 -1.473 5.5 -.973 7.5 .527' /><path d='M9 15c1.5 -1 4 -1 5 .5' /><path d='M7 9c2 -1 6 -2 10 .5' />",
   "brand-soundcloud": "<path stroke='none' d='M0 0h24v24H0z' fill='none' /><path d='M17 11h1c1.38 0 3 1.274 3 3c0 1.657 -1.5 3 -3 3l-6 0v-10c3 0 4.5 1.5 5 4' /><path d='M9 8l0 9' /><path d='M6 17l0 -7' /><path d='M3 16l0 -2' />",
   "arrow-right": "<path stroke='none' d='M0 0h24v24H0z' fill='none' /><path d='M5 12l14 0' /><path d='M13 18l6 -6' /><path d='M13 6l6 6' />",
+  "star": "<path stroke='none' d='M0 0h24v24H0z' fill='none' /><path d='M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245' />",
+  "scissors": "<path stroke='none' d='M0 0h24v24H0z' fill='none' /><path d='M3 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0' /><path d='M3 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0' /><path d='M8.6 8.6l10.4 10.4' /><path d='M8.6 15.4l10.4 -10.4' />",
 };
 
 export const icon = (name, cls = '') =>

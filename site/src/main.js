@@ -2,8 +2,12 @@ import { createGraph, render } from '../../src/core/engine.js';
 import { NEUTRAL, PRESETS, needsGraph, sameMix } from '../../src/core/mix.js';
 import { createPanel } from '../../src/core/panel.js';
 import { marker } from '../../src/core/glide.js';
+import { stars } from '../../src/core/stars.js';
 import { wav } from '../../src/core/wav.js';
+import SONGS from '../songs.json';
 import { backdrop } from './backdrop.js';
+import { mist } from './mist.js';
+import { lengthOf, slice, trim } from './trim.js';
 
 const root = document.documentElement.dataset.root;
 const $ = (s, r = document) => r.querySelector(s);
@@ -18,6 +22,9 @@ for (const a of $$('[data-get]')) {
   $('[data-name]', a).textContent = label;
 }
 $(`[data-browser=${mine}]`)?.setAttribute('data-mine', '');
+
+const rate = JSON.parse(document.body.dataset.rate)[mine];
+$('[data-stars]')?.append(stars(rate));
 
 // Sections rise in once, as they are reached.
 const seen = new IntersectionObserver((es) => es.forEach((e) => {
@@ -77,10 +84,11 @@ if (host) demo(host);
 function demo(el) {
   const maker = el.dataset.demo === 'maker';
   const audio = new Audio();
-  audio.loop = !maker;
   audio.preload = 'none';
-  let song = maker ? null : { title: 'Pilot Light', artist: 'The demo song, made for this page', art: `${root}cover.svg`, src: `${root}pilot-light.m4a` };
+  const songs = SONGS.map((s) => ({ ...s, art: `${root}songs/${s.id}.webp`, src: `${root}songs/${s.id}.m4a`, length: 90, prev: true, next: true }));
+  let song = maker ? null : songs[0];
   if (song) audio.src = song.src;
+  let cut = null; // the maker's trim bar
   let ctx, graph, ear, bins;
   const start = PRESETS.find((p) => p.id === el.dataset.preset);
   const keep = (k, v) => { try { v === undefined || localStorage.setItem(k, JSON.stringify(v)); return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -88,6 +96,7 @@ function demo(el) {
   const panel = createPanel(el, {
     on: !!start,
     mix: start?.mix ?? NEUTRAL,
+    rate,
     saved: (keep('slowburn:mixes') ?? []).filter((x) => x?.name && x.mix),
     onSaved: (list) => keep('slowburn:mixes', list),
     onChange: () => {
@@ -97,9 +106,30 @@ function demo(el) {
     },
     onDo(what, to) {
       if (what === 'toggle') audio.paused ? play() : audio.pause();
-      else if (what === 'seek') audio.currentTime = to;
+      else if (what === 'seek') audio.currentTime = cut ? Math.min(cut.to - 0.2, Math.max(cut.from, to)) : to;
+      else if (what === 'next') turn(1);
+      // Like every player: back to the start first, then to the song before.
+      else if (what === 'prev') audio.currentTime > 3 ? (audio.currentTime = 0) : turn(-1);
     },
   });
+  function turn(by) {
+    const go = !audio.paused || audio.ended;
+    song = songs[(songs.indexOf(song) + by + songs.length) % songs.length];
+    audio.src = song.src;
+    now();
+    if (go) play();
+  }
+  audio.addEventListener('ended', () => {
+    if (!cut) return turn(1);
+    audio.currentTime = cut.from;
+    play();
+  });
+  // Around the cut, over and over, except while a handle is in the hand.
+  function around() {
+    if (!cut || cut.held || !song) return;
+    if (audio.currentTime < cut.from - 0.25 || audio.currentTime >= cut.to - 0.01) audio.currentTime = cut.from;
+  }
+  audio.addEventListener('timeupdate', () => audio.paused || around());
 
   function apply() {
     const { mix, on } = panel;
@@ -126,7 +156,8 @@ function demo(el) {
     apply();
   }
   function now() {
-    panel.now(song && { ...song, playing: !audio.paused, time: audio.currentTime, length: audio.duration || song.length || 36.9, effects: 'full' }, 'Drop a song to start');
+    panel.now(song && { ...song, playing: !audio.paused, time: audio.currentTime, length: audio.duration || song.length, effects: 'full' }, 'Drop a song to start');
+    if (song) cut?.at(audio.currentTime);
   }
   for (const e of ['play', 'pause', 'loadedmetadata', 'seeked', 'ended']) audio.addEventListener(e, () => { now(); graph?.setPlaying(!audio.paused); if (audio.paused) sky?.loud(0); else watch(); });
   setInterval(() => audio.paused || now(), 500);
@@ -138,6 +169,10 @@ function demo(el) {
     let skip = 0;
     const look = () => {
       if (audio.paused) return void (watching = false);
+      if (cut) {
+        around();
+        cut.at(audio.currentTime);
+      }
       if (++skip % 3 === 0) {
         ear.getByteFrequencyData(bins);
         const l = [[1, 3], [3, 7], [7, 18], [18, 48], [48, 120]].map(([a, b]) => bins.subarray(a, b).reduce((s, v) => s + v, 0) / (b - a) / 255);
@@ -164,22 +199,57 @@ function demo(el) {
     lit.go(rows.find((r) => r.dataset.sound === id));
     look(id);
   }
-  let front = 0;
+  // The picture on show, and the way to the next one.
   let showing = 'original';
-  const frames = $$('.spec img');
+  const frame = $('.spec');
+  let veil = null; // the mist, once its shader is ready
+  let asked = false;
+  let near = false; // is the picture on screen?
+  if (frame) new IntersectionObserver((es) => (near = es.at(-1).isIntersecting)).observe(frame);
+  let rest = 0;
   function look(id) {
     if (id === showing) return;
     showing = id;
-    const next = frames[front ^ 1];
-    next.src = `${root}spectra/${id}.webp`;
-    next.decode().catch(() => {}).then(() => {
-      if (showing !== id) return;
-      next.dataset.lit = '';
-      delete frames[front].dataset.lit;
-      front ^= 1;
-      $('.spec figcaption b').textContent = rows.find((r) => r.dataset.sound === id).dataset.title;
-    });
+    const { title } = rows.find((r) => r.dataset.sound === id).dataset;
+    const name = $('.spec-name');
+    if (name.textContent !== title) {
+      name.textContent = title;
+      name.animate([{ opacity: 0, transform: 'translate3d(0, 12px, 0)' }, { opacity: 1, transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+    }
+    clearTimeout(rest);
+    frame.dataset.state = 'busy';
+    const next = Object.assign(new Image(960, 420), { src: `${root}spectra/${id}.webp`, alt: `Spectrogram of Night Owl, ${title}` });
+    next.decode().then(() => showing === id && swap(next, id), () => showing === id && settle());
   }
+  function settle() {
+    frame.dataset.state = 'done';
+    rest = setTimeout(() => delete frame.dataset.state, 1400);
+  }
+  function swap(next, id) {
+    const old = $('.spec img');
+    const canvas = $('.spec canvas');
+    if (!near && !('on' in canvas.dataset)) {
+      next.dataset.lit = '';
+      old.replaceWith(next);
+      return settle();
+    }
+    if (!veil) {
+      old.after(next);
+      next.getBoundingClientRect(); // so that the fade starts from nothing
+      next.dataset.lit = '';
+      setTimeout(() => old.remove(), 600);
+      return settle();
+    }
+    veil.to(old, next, () => {
+      next.dataset.lit = '';
+      old.replaceWith(next);
+      requestAnimationFrame(() => requestAnimationFrame(() => showing === id && delete canvas.dataset.on));
+      if (showing === id) settle();
+    });
+    canvas.dataset.on = '';
+  }
+  // The pictures a hand is heading for are fetched on the way.
+  rows.forEach((r) => r.addEventListener('pointerenter', () => (new Image().src = `${root}spectra/${r.dataset.sound}.webp`), { once: true }));
   rows.forEach((r) => r.addEventListener('click', () => {
     const p = PRESETS.find((x) => x.id === r.dataset.sound);
     if (p) panel.pick(p.id);
@@ -193,7 +263,12 @@ function demo(el) {
   // The list is measured when it is about to be seen, not while the page loads,
   // and catches up each time it comes back.
   if (list) new IntersectionObserver((es) => {
-    if (es.at(-1).isIntersecting) document.fonts.ready.then(show);
+    if (!es.at(-1).isIntersecting) return;
+    document.fonts.ready.then(show);
+    // Readied while nobody waits, so the first press has nothing to prepare.
+    if (asked) return;
+    asked = true;
+    (window.requestIdleCallback ?? setTimeout)(async () => (veil = await mist($('.spec canvas'))));
   }, { rootMargin: '400px' }).observe(list);
 
   if (!maker) return;
@@ -204,6 +279,13 @@ function demo(el) {
   const save = $('.make-save');
   const note = $('.make-note');
   let buffer = null;
+  const bar = trim($('.cut'), {
+    onDone(which) {
+      // Hear the edge that moved: the start from the start, the end in its last moments.
+      audio.currentTime = which === 'end' ? Math.max(bar.from, bar.to - 2.5) : bar.from;
+      if (audio.paused) play();
+    },
+  });
   async function take(file) {
     if (!file) return;
     note.textContent = 'Reading your song...';
@@ -216,10 +298,12 @@ function demo(el) {
     if (song) URL.revokeObjectURL(song.src);
     song = { title: file.name.replace(/\.[^.]+$/, ''), artist: 'Your file. It stays on this device', art: '', src: URL.createObjectURL(file), length: buffer.duration };
     audio.src = song.src;
+    cut = bar;
+    bar.load(buffer);
     drop.dataset.full = '';
     $('.drop b').textContent = 'Pick another song';
     save.disabled = false;
-    note.textContent = 'Pick a sound, then download the result.';
+    note.textContent = 'Trim it if you like, pick a sound, then download.';
     now();
     play();
   }
@@ -233,11 +317,11 @@ function demo(el) {
     if (!buffer) return;
     save.disabled = true;
     save.dataset.busy = '';
-    note.textContent = 'Rendering the full song...';
+    note.textContent = bar.cut ? `Rendering your ${lengthOf(bar.to - bar.from)} cut...` : 'Rendering the full song...';
     await new Promise((r) => setTimeout(r, 60));
     try {
       const { mix, on } = panel;
-      const out = await render(buffer, on ? mix : NEUTRAL);
+      const out = await render(slice(buffer, bar.from, bar.to), on ? mix : NEUTRAL);
       const a = document.createElement('a');
       a.href = URL.createObjectURL(wav(out));
       a.download = `${song.title} (${(on && PRESETS.find((p) => sameMix(p.mix, mix))?.name) || 'my mix'}).wav`;

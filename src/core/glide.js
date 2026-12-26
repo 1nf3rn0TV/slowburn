@@ -1,6 +1,8 @@
 // Everything that glides. One animation loop for the whole panel, and it stops
 // by itself when nothing is moving.
 
+import { drawSlider } from './lens.js';
+
 /** Our own fixed markup into an element, parsed inertly. Never given page text. */
 export function fillWith(el, markup) {
   el.replaceChildren(...new DOMParser().parseFromString(markup, 'text/html').body.childNodes);
@@ -52,14 +54,70 @@ export function spring(x = 0, stiffness = 210, damping = 21) {
 }
 
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
-const KNOB = 24;
+
+const sizes = [8, 4, 2].map((by) => ({ by, g: document.createElement('canvas').getContext('2d') }));
+
+/**
+ * An icon that swells under the pointer without wobbling. Browsers round lines
+ * this thin by up to a quarter of a pixel, differently at every size, so a
+ * growing icon jitters. Here each frame is drawn eight times too big and
+ * halved three times, which leaves every edge where it belongs.
+ */
+export function swell(el, svg, size = 1.15) {
+  const lines = [...svg.querySelectorAll('path:not([stroke=none])')].map((p) => new Path2D(p.getAttribute('d')));
+  const canvas = document.createElement('canvas');
+  canvas.className = 'ic';
+  canvas.setAttribute('aria-hidden', 'true');
+  svg.replaceWith(canvas);
+  const own = canvas.getContext('2d');
+  const s = spring(1, 300, 17);
+  const paint = () => {
+    const n = canvas.width;
+    if (!n) return;
+    let from = null;
+    for (const { by, g } of [...sizes, { by: 1, g: own }]) {
+      const m = n * by;
+      if (g !== own) g.canvas.width = g.canvas.height = m; // also wipes it
+      else g.clearRect(0, 0, m, m);
+      if (from) g.drawImage(from, 0, 0, m, m);
+      else {
+        const k = (m / 26) * (20 / 24) * s.x; // 26 px of canvas round a 20 px icon
+        g.setTransform(k, 0, 0, k, m / 2 - 12 * k, m / 2 - 12 * k);
+        g.strokeStyle = '#fff';
+        g.lineWidth = 2;
+        g.lineCap = 'round';
+        g.lineJoin = 'round';
+        for (const l of lines) g.stroke(l);
+      }
+      from = g.canvas;
+    }
+  };
+  const step = (dt) => {
+    const busy = s.step(dt);
+    paint();
+    return busy;
+  };
+  const go = (to) => {
+    s.to = to;
+    run(step);
+  };
+  el.addEventListener('pointerenter', () => go(size));
+  el.addEventListener('pointerleave', () => go(1));
+  new ResizeObserver(([r]) => {
+    canvas.width = canvas.height = Math.round(r.contentRect.width * devicePixelRatio);
+    paint();
+  }).observe(canvas, { box: 'device-pixel-content-box' });
+}
+
+const SPILL = 24; // room round the track for a held or stretched knob
 const GIVE = 16; // how far, in px, a track stretches past its end
 const AHEAD = 0.032; // seconds of pointer travel the knob runs ahead of the hand
 
 /**
  * The slider. The value follows the hand at once; what you see chases it with a
  * lerp aimed slightly ahead of the pointer, lands on a spring, and gives a
- * little past either end. A bubble with the value pops out while you hold it.
+ * little past either end. The knob is clear glass; held, it grows and lights
+ * up, and a bubble with the value pops out.
  *
  * @param {{ label: string, min: number, max: number, step: number, def?: number, origin?: number,
  *   value?: number, fmt: (v: number) => string, bare?: boolean, onInput?: (v: number) => void, onDone?: (v: number) => void }} o
@@ -68,13 +126,14 @@ export function slider(o) {
   const el = document.createElement('div');
   el.className = `sl${o.bare ? ' sl-bare' : ''}`;
   fillWith(el, `${o.bare ? '' : '<div class="sl-head"><span class="sl-label"></span><span class="sl-value"></span></div>'}
-    <div class="sl-hit" role="slider" tabindex="0"><div class="sl-body"><div class="sl-track"><i class="sl-fill"></i></div></div>
-    <i class="sl-knob"></i><div class="sl-tip" aria-hidden="true"><b></b></div></div>`);
+    <div class="sl-hit" role="slider" tabindex="0"><canvas class="sl-ink" aria-hidden="true"></canvas><div class="sl-tip" aria-hidden="true"><b></b></div></div>`);
   const $ = (c) => el.querySelector(c);
   const hit = $('.sl-hit');
-  const body = $('.sl-body');
-  const fill = $('.sl-fill');
-  const knob = $('.sl-knob');
+  const canvas = $('.sl-ink');
+  const ink = canvas.getContext('2d');
+  const KNOB = o.bare ? 22 : 30;
+  const TALL = o.bare ? 14 : 20;
+  const BAR = o.bare ? 4 : 8;
   const tip = $('.sl-tip');
   const tipText = $('.sl-tip b');
   const shown = $('.sl-value');
@@ -90,6 +149,7 @@ export function slider(o) {
 
   let value = o.value ?? o.def ?? min;
   let width = 0;
+  let height = 0;
   let held = false;
   let rect = null;
   let aim = toX(value);
@@ -114,19 +174,40 @@ export function slider(o) {
   };
 
   function draw() {
+    if (!width) return;
+    const dpr = Math.min(3, devicePixelRatio || 1);
+    const W = Math.round((width + SPILL * 2) * dpr);
+    const H = Math.round((height + SPILL * 2) * dpr);
+    if (canvas.width !== W || canvas.height !== H) {
+      canvas.width = W;
+      canvas.height = H;
+    }
     const x = clamp(pos.x, -0.02, 1.02);
     const at = KNOB / 2 + x * (width - KNOB);
     const zero = o.origin == null ? 0 : KNOB / 2 + toX(o.origin) * (width - KNOB);
-    fill.style.clipPath = `inset(0 ${Math.max(0, width - Math.max(at, zero))}px 0 ${Math.max(0, Math.min(at, zero))}px round 99px)`;
     const pull = give.x;
-    body.style.transformOrigin = pull < 0 ? '100% 50%' : '0 50%';
-    const s = Math.abs(pull) / Math.max(1, width);
-    body.style.transform = `scale(${1 + s}, ${(1 + 0.55 * grab.x) * (1 - (Math.abs(pull) / GIVE) * 0.24)})`;
+    const hold = clamp(grab.x, 0, 1.2);
     const rush = clamp(Math.abs(pos.v) * 0.045, 0, 0.2);
-    knob.style.transform = `translate3d(${at - KNOB / 2 + pull}px, 0, 0) scale(${(1 + 0.32 * grab.x) * (1 + rush)}, ${(1 + 0.32 * grab.x) * (1 - rush * 0.7)})`;
-    knob.style.setProperty('--glass', clamp(grab.x).toFixed(3));
+    const big = 1 + 0.36 * grab.x;
+    const knob = at + pull;
+    // The fill ends under the knob, but an empty slider has none: over the first
+    // tenth it catches up from the very edge.
+    const end = knob - (KNOB / 2) * (1 - clamp(x * 10));
+    drawSlider(ink, dpr, {
+      mid: SPILL + height / 2,
+      x0: SPILL + Math.min(0, pull),
+      x1: SPILL + width + Math.max(0, pull),
+      bar: BAR * (1 + 0.5 * grab.x) * (1 - (Math.abs(pull) / GIVE) * 0.24),
+      from: SPILL + (o.origin == null ? Math.min(0, pull) : Math.min(knob, zero)),
+      to: SPILL + (o.origin == null ? end : Math.max(knob, zero)),
+      white: !!o.bare,
+      at: SPILL + knob,
+      w: (KNOB / 2) * big * (1 + rush),
+      h: (TALL / 2) * big * (1 - rush * 0.7),
+      hold,
+    });
     const p = Math.max(0, pop.x);
-    tip.style.transform = `translate3d(${at + pull}px, 0, 0) translateX(-50%) rotate(${tilt.x}deg) scale(${p * (1 + rush)}, ${p * (1 - rush * 0.5)})`;
+    tip.style.transform = `translate3d(${knob}px, 0, 0) translateX(-50%) rotate(${tilt.x}deg) scale(${p * (1 + rush)}, ${p * (1 - rush * 0.5)})`;
     tip.style.opacity = clamp(p * 2.4 - 0.3);
   }
 
@@ -241,7 +322,7 @@ export function slider(o) {
   });
 
   new ResizeObserver(([r]) => {
-    width = r.contentRect.width;
+    ({ width, height } = r.contentRect);
     draw();
   }).observe(hit);
   label();

@@ -38,6 +38,16 @@ const getOne = (b) => {
     <p>${s.url ? `On the <a href="${s.url}">${s.store}</a>.` : `${s.store} page not live yet.`}</p>
     <a class="key key-dark key-sm" href="${s.url ?? file(b)}">${icon('download')}${s.url ? 'Install' : 'Download'}</a></div>`;
 };
+// Where a press on the stars goes, per browser: the store's own review page once
+// there is one, and GitHub until then.
+const rate = (b) => {
+  const { store, url } = stores[b];
+  const the = b === 'chrome' ? `the ${store}` : store;
+  return url
+    ? { where: the, href: { chrome: `${url.replace(/\/$/, '')}/reviews`, firefox: `${url.replace(/\/$/, '')}/reviews/`, edge: url }[b], note: `Tap the stars to review it on ${the}` }
+    : { where: 'GitHub', href: REPO, note: `Its ${store} page is not live yet, so the stars open GitHub` };
+};
+const songs = JSON.parse(readFileSync('site/songs.json', 'utf8'));
 export const kit = {
   icon, kb, REPO, stores, file, presets: PRESETS, params: PARAMS, sites: SITES.length,
   main: (cls = '') => `<a class="key ${cls}" data-get href="${stores.chrome.url ?? file('chrome')}">${icon('download')}<span>Download<span class="for"> for <span data-name>Chrome</span></span></span></a>`,
@@ -78,7 +88,7 @@ ${p.hidden ? '<meta name="robots" content="noindex">' : `<link rel="canonical" h
 <script type="module" src="${root}${asset.main}"></script>
 ${ld.length ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
-<body data-link-chrome="${stores.chrome.url ?? file('chrome')}" data-link-edge="${stores.edge.url ?? file('edge')}" data-link-firefox="${stores.firefox.url ?? file('firefox')}">
+<body data-rate="${esc(JSON.stringify(Object.fromEntries(Object.keys(stores).map((b) => [b, rate(b)]))))}" data-link-chrome="${stores.chrome.url ?? file('chrome')}" data-link-edge="${stores.edge.url ?? file('edge')}" data-link-firefox="${stores.firefox.url ?? file('firefox')}">
 <a class="skip" href="#main">Skip to content</a>
 <div class="still" aria-hidden="true"></div><canvas class="sky" aria-hidden="true"></canvas><div class="shade" aria-hidden="true"></div>
 <header class="wrap nav"><a class="brand" href="${root}">${MARK}slowburn</a>
@@ -88,7 +98,8 @@ ${ld.length ? `<script type="application/ld+json">${JSON.stringify({ '@context':
 ${p.body(root)}
 </main>
 <footer class="wrap foot"><span>Made by <a class="yume" href="https://flamy.lol/0">Yume</a>. MIT licensed.</span>
-<nav aria-label="More">${[['youtube/', 'YouTube'], ['nightcore/', 'Nightcore'], ['8d-audio/', '8D audio'], ['slowed-and-reverb-maker/', 'Maker'], ['install/', 'Install'], ['privacy/', 'Privacy']].map(([h, n]) => `<a href="${root}${h}">${n}</a>`).join('')}<a href="${REPO}">GitHub</a></nav></footer>
+<nav aria-label="More">${[['youtube/', 'YouTube'], ['nightcore/', 'Nightcore'], ['8d-audio/', '8D audio'], ['slowed-and-reverb-maker/', 'Maker'], ['install/', 'Install'], ['privacy/', 'Privacy']].map(([h, n]) => `<a href="${root}${h}">${n}</a>`).join('')}<a href="${REPO}">GitHub</a></nav>
+<p class="songs">Demo songs: ${songs.map((s) => `<a href="${s.page}">${s.title}</a> by ${s.artist}`).join(', ')}. Shortened, under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p></footer>
 </body>
 </html>
 `;

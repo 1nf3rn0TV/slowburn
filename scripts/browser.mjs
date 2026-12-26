@@ -1,5 +1,6 @@
 // One headless browser for tests and captures. Uses the graphics card, not the
 // software renderer, so it stays light on the processor.
+import http from 'node:http';
 import puppeteer from 'puppeteer-core';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -28,6 +29,21 @@ export async function tab(browser, width = 1280, height = 860, mobile = false, d
   return p;
 }
 
+// Once per start, somewhere in its first moments, Chromium cancels every request
+// that is under way. When that is depends on how busy the computer is, so a
+// fixed pause misses it now and then. Twelve visits in a row that work mean it
+// is over.
+async function settled(browser) {
+  const server = http.createServer((q, r) => r.writeHead(200, { 'content-type': 'text/html' }).end('<title>ready</title>'));
+  await new Promise((r) => server.listen(0, r));
+  const p = await browser.newPage();
+  const visit = () => p.goto(`http://localhost:${server.address().port}/`).then(() => true, () => false);
+  for (let fine = 0, tries = 0; fine < 12 && tries < 200; tries++) fine = (await visit()) ? fine + 1 : 0;
+  await p.close();
+  server.closeAllConnections();
+  server.close();
+}
+
 export async function launch({ args = [], extension, ...rest } = {}) {
   const browser = await puppeteer.launch({
     executablePath: findChromium(),
@@ -42,8 +58,6 @@ export async function launch({ args = [], extension, ...rest } = {}) {
     ],
     ...rest,
   });
-  // Chromium drops requests made in its first moments: about half of the visits
-  // started right after launch were cancelled, and none of 49 after a pause.
-  await new Promise((r) => setTimeout(r, 800));
+  await settled(browser);
   return browser;
 }

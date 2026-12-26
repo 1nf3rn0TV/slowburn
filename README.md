@@ -15,7 +15,7 @@
 - **Sixteen sliders:** speed, pitch, reverb, room size, echo, 8D orbit, width, bass, treble, muffle, drive, vocal cut, tape wobble, vinyl crackle, tremolo and volume. *Keep the key* slows a song without deepening it.
 - **Your own mixes:** save as many as you like.
 - **Shortcuts:** `Alt+Shift+S` on or off, `Alt+Shift+,` and `Alt+Shift+.` slower and faster, `Alt+Shift+P` next preset.
-- **A maker for files:** [drop in a song](https://1nf3rn0tv.github.io/slowburn/slowed-and-reverb-maker/), download it as WAV. Nothing is uploaded.
+- **A maker for files:** [drop in a song](https://1nf3rn0tv.github.io/slowburn/slowed-and-reverb-maker/), trim it, download it as WAV. Nothing is uploaded.
 
 There is no paid version, account, analytics or server.
 
@@ -50,7 +50,7 @@ When a site serves audio in a way that forbids processing, Slowburn stops at the
 src/core         the sound engine, the presets and the panel, shared by everything
 src/extension    what makes it an extension: manifest, page scripts, popup
 site             the website, which runs the same engine and panel
-scripts          builds, icons, pictures, the demo song
+scripts          builds, icons, pictures
 test             sound measurements, the installed extension, the website
 ```
 
@@ -69,4 +69,4 @@ Use Node 24 and the lockfile (`npm ci`) and the zips come out byte for byte the 
 
 ## Credits
 
-Made by [Yume](https://flamy.lol/0). Code under the [MIT licence](LICENSE). Icons from [Tabler](https://tabler.io/icons) (MIT). Type set in Unbounded and Nunito (SIL Open Font License). The demo song, *Pilot Light*, was written by a script in this repository and is CC0.
+Made by [Yume](https://flamy.lol/0). Code under the [MIT licence](LICENSE). Icons from [Tabler](https://tabler.io/icons) (MIT). Type set in Unbounded and Nunito (SIL Open Font License). The songs on the website are [Night Owl by Broke For Free, Waking Me Softly by Ghost_k ft. Snowflake, Enthusiast by Tours and Rescue Me by oldDog ft. Kaer Trouz](site/public/songs/CREDITS.md), shortened, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). They are not part of the extension, and the MIT licence does not cover them.

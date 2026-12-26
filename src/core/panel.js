@@ -2,7 +2,8 @@
 // you try on the site is what you install.
 
 import { icon } from './icons.js';
-import { field, fillWith, marker, slider, tooltips } from './glide.js';
+import { field, fillWith, marker, slider, swell, tooltips } from './glide.js';
+import { stars } from './stars.js';
 import { NEUTRAL, PARAMS, PARAM, PRESETS, cleanMix, isNeutral, sameMix } from './mix.js';
 
 export const MARK = `<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M20.5 5a11 11 0 1 1 0 22 14.6 14.6 0 0 0 0-22Z" fill="#5c0407"/><path d="M15.6 5a11 11 0 1 1 0 22 14.6 14.6 0 0 0 0-22Z" fill="#a80a10"/><circle cx="11.5" cy="16" r="9.5" fill="#ff2830"/></svg>`;
@@ -17,7 +18,7 @@ export function describe(m) {
 
 /**
  * @param {HTMLElement} root
- * @param {{ on?: boolean, mix?: object, saved?: {name: string, mix: object}[], home?: string,
+ * @param {{ on?: boolean, mix?: object, saved?: {name: string, mix: object}[], rate?: Parameters<typeof stars>[0],
  *   onChange: (s: {on: boolean, mix: object}) => void, onSaved?: (list: object[]) => void, onDo?: (what: string, to?: number) => void }} o
  */
 export function createPanel(root, o) {
@@ -65,6 +66,7 @@ export function createPanel(root, o) {
     b.className = 'tile';
     b.dataset.tip = p.hint;
     fillWith(b, `${icon(p.icon)}<span>${p.name}</span>`);
+    swell(b, b.firstElementChild);
     b.addEventListener('click', () => {
       const same = on && sameMix(mix, p.mix);
       change(same ? NEUTRAL : p.mix, !same);
@@ -125,6 +127,7 @@ export function createPanel(root, o) {
   const list = document.createElement('div');
   list.className = 'mine';
   box.append(saveRow, now, list);
+  if (o.rate) box.append(stars(o.rate));
 
   function save(title) {
     if (isNeutral(mix)) return toast('Move a slider first, then save it');

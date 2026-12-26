@@ -147,6 +147,8 @@ test('the popup shows the song, and its presets and buttons work', async () => {
   assert.ok(await until(() => p.evaluate(() => Math.abs(realRate(a) - 0.82) < 1e-6)), 'preset reaches the page');
   assert.ok(await until(() => worker.evaluate(async () => (await chrome.storage.local.get('mix')).mix?.reverb === 36)), 'and is remembered');
   assert.ok(await until(() => worker.evaluate(async () => (await chrome.action.getBadgeText({})) === '.82')), 'badge');
+  // Loaded from a folder, so there is no store page of its own to review.
+  assert.deepEqual(await pop.evaluate(() => { const a = document.querySelector('.rate'); return [a.href, a.target]; }), ['https://github.com/1nf3rn0TV/slowburn', '_blank']);
   await pop.evaluate(() => document.querySelector('[data-do=next]').click());
   assert.ok(await until(() => p.evaluate(() => window.nexted)), 'next');
   await pop.evaluate(() => document.querySelector('[data-do=toggle]').click());
