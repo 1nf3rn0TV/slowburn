@@ -24,9 +24,12 @@ void main(){
   gl_FragColor = vec4(c, 1.);
 }`;
 
-export function backdrop(canvas) {
+const frame = () => new Promise((r) => requestAnimationFrame(r));
+
+export async function backdrop(canvas) {
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, powerPreference: 'low-power' });
   if (!gl) return null;
+  await frame();
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const card = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
   if (/swiftshader|llvmpipe|software|basic render/i.test(card)) return null;
@@ -38,6 +41,10 @@ export function backdrop(canvas) {
     gl.attachShader(prog, s);
   }
   gl.linkProgram(prog);
+  // Let the driver compile on its own thread. Asking for the result sooner
+  // would freeze the page until it is done.
+  const later = gl.getExtension('KHR_parallel_shader_compile');
+  do await frame(); while (later && !gl.getProgramParameter(prog, later.COMPLETION_STATUS_KHR));
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
   gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());

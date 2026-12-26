@@ -60,8 +60,15 @@ for (const b of $$('[data-copy]')) b.addEventListener('click', async () => {
 });
 
 let sky = null;
-const lift = () => (sky = backdrop($('.sky')));
-'requestIdleCallback' in window ? requestIdleCallback(lift, { timeout: 1200 }) : setTimeout(lift, 300);
+const lift = async () => {
+  sky = await backdrop($('.sky'));
+  demoSpeed();
+};
+// A phone gets the page first and the smoke once it has settled.
+const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(lift, { timeout: 1200 }) : setTimeout(lift, 300));
+let demoSpeed = () => {};
+if (matchMedia('(pointer: coarse)').matches) addEventListener('load', () => setTimeout(idle, 2500));
+else idle();
 
 // The demo: the extension's own panel and engine on a song that plays here.
 const host = $('#demo');
@@ -101,6 +108,7 @@ function demo(el) {
     graph?.apply(mix, on);
     sky?.speed(on ? mix.speed : 1);
   }
+  demoSpeed = () => sky?.speed(panel.on ? panel.mix.speed : 1);
   async function play() {
     if (!ctx) {
       ctx = new AudioContext();

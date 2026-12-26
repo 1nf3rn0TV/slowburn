@@ -34,7 +34,7 @@ const NAV = [['', 'Home'], ['slowed-and-reverb-maker/', 'Maker'], ['install/', '
 
 const getOne = (b) => {
   const s = stores[b];
-  return `<div class="get-one" data-browser="${b}"><h3 class="h3">${icon(`brand-${b}`)}${s.name}</h3>
+  return `<div class="get-one" data-browser="${b}"><h2 class="h3">${icon(`brand-${b}`)}${s.name}</h2>
     <p>${s.url ? `On the <a href="${s.url}">${s.store}</a>.` : `${s.store} page not live yet.`}</p>
     <a class="key key-dark key-sm" href="${s.url ?? file(b)}">${icon('download')}${s.url ? 'Install' : 'Download'}</a></div>`;
 };
