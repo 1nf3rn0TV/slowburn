@@ -19,6 +19,18 @@
 
 There is no paid version, account, analytics or server.
 
+## If you paywall this, shame on you
+
+Take it. Fork it, rename it, rip it apart, put it in your own thing. That's what open source is for.
+
+But don't you dare stick a price on it. And I'm not saying that because it's my work, I really don't care about that. Look at what you'd be charging for: a song, slower, with some reverb. The browser can already do it. Someone's in bed at 3am, they just want their song to hit a bit harder, and you turn up asking for a card number? That's a hateful thing to do to people.
+
+**Nobody should have to pay to make a song sound nice in their own headphones.**
+
+Yes, the [MIT licence](LICENSE) lets you sell it. It also lets me think less of you.
+
+[Yume](https://flamy.lol/0)
+
 ## Install
 
 The store pages are not live yet, so for now you install from the download. The [install page](https://1nf3rn0tv.github.io/slowburn/install/) has the same steps with links.
@@ -53,11 +65,13 @@ test             sound measurements, the installed extension, the website
 ## Build it
 
 ```sh
-npm install
+npm ci
 npm run build        # dist/chrome, dist/edge, dist/firefox and their zips
 npm run build:site   # dist/site
 npm test             # needs Chromium: set CHROMIUM to its path if it isn't found
 ```
+
+Use Node 24 and the lockfile (`npm ci`) and the zips come out byte for byte the same as the ones in the release, on Windows and Linux. Everything needed is in this repository.
 
 `npm run lint:firefox` runs Mozilla's checks, and `node test/firefox.mjs <path to firefox>` tries the add-on in a real Firefox.
 

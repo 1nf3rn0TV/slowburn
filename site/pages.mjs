@@ -35,6 +35,13 @@ ${k.demo('slowed')}</div>
 <div class="card"><h3 class="h3">Save your own mixes</h3><p>Name a sound you like and it waits in the Saved tab. As many as you want.</p></div>
 <div class="card"><h3 class="h3">Hands on the keyboard</h3><ul class="caps"><li>${cap('alt', 'Alt')}${cap('shift', 'Shift')}${cap('s', 'S')}<span>on or off</span></li><li>${cap('alt', 'Alt')}${cap('shift', 'Shift')}${cap('comma', ',')}${cap('period', '.')}<span>slower, faster</span></li><li>${cap('alt', 'Alt')}${cap('shift', 'Shift')}${cap('p', 'P')}<span>next preset</span></li></ul></div></div></section>
 
+<section class="rant rise" id="paywall"><h2>If you paywall this, <em>shame on you<svg viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 9C70 3 180 2 296 7"/><path pathLength="1" d="M22 15C110 9 200 9 276 13"/></svg></em></h2>
+<div class="letter"><p>Take it. Fork it, rename it, rip it apart, put it in your own thing. That's what open source is for.</p>
+<p>But don't you dare stick a price on it. And I'm not saying that because it's my work, I really don't care about that. Look at what you'd be charging for: a song, slower, with some reverb. The browser can already do it. Someone's in bed at 3am, they just want their song to hit a bit harder, and you turn up asking for a card number? That's a hateful thing to do to people.</p>
+<p><b>Nobody should have to pay to make a song sound nice in their own headphones.</b></p>
+<p class="ps">Yes, the MIT licence lets you sell it. It also lets me think less of you.</p>
+<p class="sign"><a class="yume" href="https://flamy.lol/0">Yume</a></p></div></section>
+
 <section class="light rise" id="light"><div><p class="big">${k.kb}<small> KB</small></p><h2>The whole download</h2></div>
 <ul class="facts"><li>${k.icon('feather')}<div><b>It uses what the browser already has</b><p>No framework and no audio library. An effect you are not using is unplugged, and speed alone never touches the sound.</p></div></li>
 <li>${k.icon('lock-open')}<div><b>It asks for little</b><p>It runs by itself on ${k.sites} music sites. Anywhere else, only in a tab where you open it.</p></div></li>
