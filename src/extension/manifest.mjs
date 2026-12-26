@@ -40,8 +40,7 @@ export function manifest(target, version) {
     ...(firefox
       ? {
           browser_specific_settings: {
-            gecko: { id: 'slowburn@1nf3rn0tv.github.io', strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } },
-            gecko_android: { strict_min_version: '142.0' },
+            gecko: { id: 'slowburn@1nf3rn0tv.github.io', strict_min_version: '142.0', data_collection_permissions: { required: ['none'] } },
           },
         }
       : { minimum_chrome_version: '116' }),
