@@ -19,17 +19,9 @@
 
 There is no paid version, account, analytics or server.
 
-## If you paywall this, shame on you
+## Please keep it free
 
-Take it. Fork it, rename it, rip it apart, put it in your own thing. That's what open source is for.
-
-But don't you dare stick a price on it. And I'm not saying that because it's my work, I really don't care about that. Look at what you'd be charging for: a song, slower, with some reverb. The browser can already do it. Someone's in bed at 3am, they just want their song to hit a bit harder, and you turn up asking for a card number? That's a hateful thing to do to people.
-
-**Nobody should have to pay to make a song sound nice in their own headphones.**
-
-Yes, the [MIT licence](LICENSE) lets you sell it. It also lets me think less of you.
-
-[Yume](https://flamy.lol/0)
+Slowburn is open source under the [MIT licence](LICENSE). Use it, change it, build on it. I only ask that you don't put it behind a paywall. Nobody should have to pay to make a song sound good in their own headphones.
 
 ## Install
 

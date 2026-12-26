@@ -31,16 +31,10 @@ ${k.demo('slowed')}</div>
 
 <section class="rise" id="free"><h2>There is no Pro version</h2>
 <p class="lead">Some extensions keep effects for a paid plan. Here, bass boost, 8D and saved mixes come with the download.</p>
-<div class="free"><div class="card tall"><div><h3 class="h3">Every dial is yours</h3><p>Start from a preset, then bend it. Each of these is a slider.</p></div><ul class="dials">${k.params.map((p) => `<li>${p.label}</li>`).join('')}</ul></div>
+<div class="free"><div class="card tall"><div><h3 class="h3">Every dial is yours</h3><p>Start from a preset, then bend it. Each of these is a slider.</p></div><dl class="dials">${[...new Set(k.params.map((p) => p.group))].map((g) => `<div><dt>${g}</dt>${k.params.filter((p) => p.group === g).map((p) => `<dd>${p.label}</dd>`).join('')}</div>`).join('')}</dl></div>
 <div class="card"><h3 class="h3">Save your own mixes</h3><p>Name a sound you like and it waits in the Saved tab. As many as you want.</p></div>
-<div class="card"><h3 class="h3">Hands on the keyboard</h3><ul class="caps"><li>${cap('alt', 'Alt')}${cap('shift', 'Shift')}${cap('s', 'S')}<span>on or off</span></li><li>${cap('alt', 'Alt')}${cap('shift', 'Shift')}${cap('comma', ',')}${cap('period', '.')}<span>slower, faster</span></li><li>${cap('alt', 'Alt')}${cap('shift', 'Shift')}${cap('p', 'P')}<span>next preset</span></li></ul></div></div></section>
-
-<section class="rant rise" id="paywall"><h2>If you paywall this, <em>shame on you<svg viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C70 3 180 2 296 7"/><path d="M22 15C110 9 200 9 276 13"/></svg></em></h2>
-<div class="letter"><p>Take it. Fork it, rename it, rip it apart, put it in your own thing. That's what open source is for.</p>
-<p>But don't you dare stick a price on it. And I'm not saying that because it's my work, I really don't care about that. Look at what you'd be charging for: a song, slower, with some reverb. The browser can already do it. Someone's in bed at 3am, they just want their song to hit a bit harder, and you turn up asking for a card number? That's a hateful thing to do to people.</p>
-<p><b>Nobody should have to pay to make a song sound nice in their own headphones.</b></p>
-<p class="ps">Yes, the MIT licence lets you sell it. It also lets me think less of you.</p>
-<p class="sign"><a class="yume" href="https://flamy.lol/0">Yume</a></p></div></section>
+<div class="card"><h3 class="h3">Hands on the keyboard</h3><ul class="caps"><li>${cap('alt', 'Alt')}${cap('shift', 'Shift')}${cap('s', 'S')}<span>on or off</span></li><li>${cap('alt', 'Alt')}${cap('shift', 'Shift')}${cap('comma', ',')}${cap('period', '.')}<span>slower, faster</span></li><li>${cap('alt', 'Alt')}${cap('shift', 'Shift')}${cap('p', 'P')}<span>next preset</span></li></ul></div>
+<div class="card keep"><h3 class="h3">Please keep it free</h3><p>Slowburn is open source under the MIT licence. Use it, change it, build on it. I only ask that you don't put it behind a paywall. Nobody should have to pay to make a song sound good in their own headphones.</p></div></div></section>
 
 <section class="light rise" id="light"><div><p class="big">${k.kb}<small> KB</small></p><h2>The whole download</h2></div>
 <ul class="facts"><li>${k.icon('feather')}<div><b>It uses what the browser already has</b><p>No framework and no audio library. An effect you are not using is unplugged, and speed alone never touches the sound.</p></div></li>
@@ -50,11 +44,11 @@ ${k.demo('slowed')}</div>
 <section class="rise" id="where"><h2>Where it works</h2><div class="card works">
 <div class="works-main"><h3 class="h3">Everything works on YouTube</h3><p>Tested on the live site. Other pages work too when their audio comes from the same site: open the panel there once.</p></div>
 <div><h3>Speed only</h3><p>Bandcamp. Its audio server blocks effects, so Slowburn changes the speed and leaves the rest alone.</p></div>
-<div><h3>Built for, not confirmed yet</h3><p>Spotify's web player, SoundCloud, Apple Music, Deezer, Tidal, Amazon Music, Audiomack, Mixcloud. Tell us on <a href="${k.REPO}/issues">GitHub</a> how it goes.</p></div></div></section>
+<div><h3>Built for, not confirmed yet</h3><p>Spotify's web player, SoundCloud, Apple Music, Deezer, Tidal, Amazon Music, Audiomack, Mixcloud. If you try one, <a href="${k.REPO}/issues">tell us</a>.</p></div></div></section>
 
 <section class="rise"><div class="card file"><div><h2>Got the file already?</h2><p class="lead">The maker does the same thing to an mp3 or wav of yours, and lets you download the result.</p></div><a class="key" href="${r}slowed-and-reverb-maker/">${k.icon('upload')}Open the maker</a></div></section>
 
-<section class="rise" id="faq"><h2>Questions</h2>${acc(k)}</section>
+<section class="ask rise" id="faq"><div><h2>Questions</h2><p class="lead">Something else? Ask on <a href="${k.REPO}/issues">GitHub</a>.</p></div>${acc(k)}</section>
 
 <section class="end rise"><h2>Put it on and <em>slow down</em></h2><p class="lead">One download, no sign-up.</p><div class="acts">${k.main()}</div></section>`,
   },
@@ -111,22 +105,22 @@ ${k.demo('slowed')}</div>
     path: 'install/', name: 'Install Slowburn', title: 'Install Slowburn on Chrome, Edge or Firefox',
     description: 'How to install the free Slowburn slowed + reverb extension on Chrome, Edge and Firefox from the GitHub download, step by step.',
     body: () => `
-<div class="page"><article class="prose"><h1>Install Slowburn</h1>
+<div class="page"><article class="prose wide"><h1>Install Slowburn</h1>
 <p>The store pages are not live yet. Until they are, you install from the download, which takes about a minute. A copy installed this way does not update itself.</p>
-${[['chrome', 'chrome://extensions'], ['edge', 'edge://extensions']].map(([b, u]) => `<section class="card how" data-browser="${b}"><h2>${k.stores[b].name}</h2><ol class="steps"><li><span><a href="${k.file(b)}">Download slowburn-${b}.zip</a> and unzip it into a folder you will keep.</span></li><li><span>Open <button type="button" class="copy" data-copy="${u}">${u}</button> in a new tab.</span></li><li><span>Turn on <b>Developer mode</b>.</span></li><li><span>Click <b>Load unpacked</b> and choose the folder.</span></li><li><span>Pin Slowburn from the puzzle menu so the button stays in reach.</span></li></ol></section>`).join('')}
+<div class="duo">${[['chrome', 'chrome://extensions'], ['edge', 'edge://extensions']].map(([b, u]) => `<section class="card how" data-browser="${b}"><h2>${k.stores[b].name}</h2><ol class="steps"><li><span><a href="${k.file(b)}">Download slowburn-${b}.zip</a> and unzip it into a folder you will keep.</span></li><li><span>Open <button type="button" class="copy" data-copy="${u}">${u}</button> in a new tab.</span></li><li><span>Turn on <b>Developer mode</b>.</span></li><li><span>Click <b>Load unpacked</b> and choose the folder.</span></li><li><span>Pin Slowburn from the puzzle menu so the button stays in reach.</span></li></ol></section>`).join('')}
 <section class="card how" data-browser="firefox"><h2>Firefox</h2><p>Firefox only keeps add-ons that Mozilla has signed. Until that is done, this install lasts until you close the browser.</p><ol class="steps"><li><span><a href="${k.file('firefox')}">Download slowburn-firefox.zip</a>. No need to unzip it.</span></li><li><span>Open <button type="button" class="copy" data-copy="about:debugging#/runtime/this-firefox">about:debugging#/runtime/this-firefox</button> in a new tab.</span></li><li><span>Click <b>Load Temporary Add-on</b> and choose the zip.</span></li></ol></section>
-<h2>Then</h2><p>Play a song, click the Slowburn button and pick a sound. If a tab was already open before you installed, open the panel there once and it will catch up.</p>
-<h2>Something is off?</h2><p>Open an <a href="${k.REPO}/issues">issue on GitHub</a> with the site and your browser.</p></article></div>`,
+<div class="after"><h2>Then</h2><p>Play a song, click the Slowburn button and pick a sound. If a tab was already open before you installed, open the panel there once and it will catch up.</p>
+<h2>Something is off?</h2><p>Open an <a href="${k.REPO}/issues">issue on GitHub</a> with the site and your browser.</p></div></div></article></div>`,
   },
   {
     path: 'privacy/', name: 'Privacy', title: 'Privacy | Slowburn',
     description: 'What Slowburn stores, what it can see and what it sends. Short version: your settings stay in your browser and nothing is sent.',
     body: () => `
-<div class="page"><article class="prose"><h1>Privacy</h1><p>Last changed 26 December 2026.</p>
-<h2>The extension</h2><ul><li><b>Stores:</b> whether it is on, your current mix and the mixes you save. They stay in your browser's extension storage and go when you uninstall it.</li><li><b>Sees:</b> the player on the music sites it runs on, and the title, artist and cover that site shows. It uses them to draw the panel while it is open, and keeps none of it.</li><li><b>Sends:</b> nothing to us or anyone else. There is no server, account, analytics or advertising. When the panel shows a cover, your browser loads that picture from the music site's own address.</li></ul>
-<h2>Its permissions</h2><ul><li><b>storage</b> keeps your settings.</li><li><b>activeTab</b> and <b>scripting</b> let it start in the tab you are looking at when you open the panel there.</li><li><b>Access to ${k.sites} music sites</b> lets it work there without being asked each time.</li></ul>
-<h2>This website</h2><ul><li>No cookies, no analytics, and nothing loaded from other companies.</li><li>Mixes you save in the demo are kept in this browser's local storage.</li><li>Files you open in the maker are read by this tab and never uploaded.</li><li>The site is hosted on GitHub Pages. GitHub logs visitor IP addresses for security, as <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">its privacy statement</a> explains.</li></ul>
-<h2>Questions</h2><p>Open an <a href="${k.REPO}/issues">issue on GitHub</a>.</p></article></div>`,
+<div class="page"><article class="prose wide"><h1>Privacy</h1><p>Last changed 26 December 2026.</p>
+<div class="duo"><div><h2>The extension</h2><ul><li><b>Stores:</b> whether it is on, your current mix and the mixes you save. They stay in your browser's extension storage and go when you uninstall it.</li><li><b>Sees:</b> the player on the music sites it runs on, and the title, artist and cover that site shows. It uses them to draw the panel while it is open, and keeps none of it.</li><li><b>Sends:</b> nothing to us or anyone else. There is no server, account, analytics or advertising. When the panel shows a cover, your browser loads that picture from the music site's own address.</li></ul></div>
+<div><h2>Its permissions</h2><ul><li><b>storage</b> keeps your settings.</li><li><b>activeTab</b> and <b>scripting</b> let it start in the tab you are looking at when you open the panel there.</li><li><b>Access to ${k.sites} music sites</b> lets it work there without being asked each time.</li></ul></div>
+<div><h2>This website</h2><ul><li>No cookies, no analytics, and nothing loaded from other companies.</li><li>Mixes you save in the demo are kept in this browser's local storage.</li><li>Files you open in the maker are read by this tab and never uploaded.</li><li>The site is hosted on GitHub Pages. GitHub logs visitor IP addresses for security, as <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">its privacy statement</a> explains.</li></ul></div>
+<div><h2>Questions</h2><p>Open an <a href="${k.REPO}/issues">issue on GitHub</a>.</p></div></div></article></div>`,
   },
   {
     path: '404.html', name: 'Not found', hidden: true, title: 'Page not found | Slowburn', description: 'This page does not exist.',
