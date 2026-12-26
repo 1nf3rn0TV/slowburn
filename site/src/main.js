@@ -155,7 +155,7 @@ function demo(el) {
   const rows = $$('[data-sound]');
   const lit = list && marker(list, $('.sounds-pick'));
   function show() {
-    if (!list) return;
+    if (!list?.checkVisibility({ contentVisibilityAuto: true })) return;
     const { mix, on } = panel;
     const cur = on ? PRESETS.find((p) => sameMix(p.mix, mix)) : null;
     const id = cur?.id ?? (on && needsGraph(mix) ? null : 'original');
@@ -190,7 +190,11 @@ function demo(el) {
     }
     if (audio.paused) play();
   }));
-  if (list) document.fonts.ready.then(show);
+  // The list is measured when it is about to be seen, not while the page loads,
+  // and catches up each time it comes back.
+  if (list) new IntersectionObserver((es) => {
+    if (es.at(-1).isIntersecting) document.fonts.ready.then(show);
+  }, { rootMargin: '400px' }).observe(list);
 
   if (!maker) return;
 

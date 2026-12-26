@@ -42,6 +42,26 @@ test('no page runs off the side of a phone', async () => {
   await p.close();
 });
 
+test('the list of sounds follows the panel, even when it changed out of sight', async () => {
+  const p = await tab(browser);
+  await p.goto(site.url);
+  const lit = () => p.evaluate(() => document.querySelector('[data-sound][aria-pressed=true]')?.dataset.sound);
+  const to = (s) => p.evaluate((q) => document.querySelector(q).scrollIntoView({ behavior: 'instant', block: 'center' }), s);
+  const press = (t) => p.evaluate((n) => [...document.querySelectorAll('.sb button')].find((b) => b.textContent.trim() === n).click(), t);
+  const wait = (id) => p.waitForFunction((x) => document.querySelector('[data-sound][aria-pressed=true]')?.dataset.sound === x, { timeout: 4000 }, id);
+  await to('.sounds-list');
+  await wait('slowed');
+  for (const [name, id] of [['Nightcore', 'nightcore'], ['Muffled', 'muffled']]) {
+    await to('.foot');
+    await new Promise((r) => setTimeout(r, 300));
+    await press(name);
+    await to('.sounds-list');
+    await wait(id);
+    assert.equal(await lit(), id);
+  }
+  await p.close();
+});
+
 test('the maker takes a song and gives back a slower one', async () => {
   const p = await tab(browser);
   const errors = [];
