@@ -157,8 +157,12 @@ test('the stars lead to the page that takes reviews, for each browser', async ()
   }
 });
 
-test('changing the sound changes the picture, also when changing your mind', async () => {
+for (const how of ['through mist', 'with a plain fade']) test(`changing the sound changes the picture ${how}, also when changing your mind`, async () => {
   const p = await tab(browser);
+  const errors = [];
+  p.on('pageerror', (e) => errors.push(e.message));
+  // Without a graphics card there is no mist. Nor is there on the test machine at GitHub.
+  if (how === 'with a plain fade') await p.evaluateOnNewDocument(() => { const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, ...r) { return /webgl/.test(kind) ? null : real.call(this, kind, ...r); }; });
   await p.goto(site.url);
   await p.evaluate(() => document.querySelector('.sounds').scrollIntoView({ behavior: 'instant', block: 'center' }));
   const rest = (id) => p.waitForFunction((x) => { const i = document.querySelectorAll('.spec img'); return i.length === 1 && i[0].src.endsWith(`/${x}.webp`) && !document.querySelector('.spec canvas').hasAttribute('data-on'); }, { timeout: 9000 }, id);
@@ -168,5 +172,6 @@ test('changing the sound changes the picture, also when changing your mind', asy
     await new Promise((r) => setTimeout(r, id === 'muffled' ? 1500 : 120));
   }
   await rest('orbit');
+  assert.deepEqual(errors, []);
   await p.close();
 });

@@ -27,7 +27,7 @@ ${k.demo('slowed')}</div>
 <section class="rise" id="sounds"><h2>Twelve sounds, one tap each</h2>
 <p class="lead">Pick one and the demo plays it. The picture is Night Owl, the first song, measured after the effect.</p>
 <div class="sounds"><div class="card sounds-list"><i class="sounds-pick"></i>${[{ id: 'original', name: 'Original', icon: 'music', hint: 'The song as it was made' }, ...k.presets].map((p) => `<button type="button" data-sound="${p.id}" data-title="${p.name}" aria-pressed="false">${k.icon(p.icon)}${p.name}</button>`).join('')}</div>
-<figure class="spec"><img src="${r}spectra/original.webp" alt="Spectrogram of Night Owl, Original" width="960" height="420" loading="lazy" decoding="async" data-lit><canvas aria-hidden="true"></canvas><figcaption><b><span class="spec-name">Original</span><span class="spec-state" aria-hidden="true"><i></i>${k.icon('check')}</span></b>Time runs right, pitch runs up, brighter is louder.</figcaption></figure></div></section>
+<figure class="spec"><img src="${r}spectra/original.webp" alt="Spectrogram of Night Owl, Original" width="960" height="420" loading="lazy" decoding="async" data-lit><canvas aria-hidden="true"></canvas><figcaption><b><span class="spec-name">Original</span><span class="spec-state" aria-hidden="true"><i>${k.icon('loader-2')}</i>${k.icon('check')}</span></b>Time runs right, pitch runs up, brighter is louder.</figcaption></figure></div></section>
 
 <section class="rise" id="free"><h2>There is no Pro version</h2>
 <p class="lead">Some extensions keep effects for a paid plan. Here, bass boost, 8D and saved mixes come with the download.</p>

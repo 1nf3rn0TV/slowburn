@@ -38,6 +38,15 @@ void main(){
 
 /** Resolves to `{ to }`, or to null when this browser should simply cross-fade. */
 export async function mist(canvas) {
+  // Resizing a WebGL canvas waits for the graphics process, up to 240 ms here.
+  // So it gets its size before WebGL starts, and another only if it changed.
+  const fit = () => {
+    const k = Math.min(1.5, devicePixelRatio);
+    const [w, h] = [Math.round(canvas.offsetWidth * k), Math.round(canvas.offsetHeight * k)];
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
+  };
+  fit();
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, powerPreference: 'low-power' });
   if (!gl) return null;
   const info = gl.getExtension('WEBGL_debug_renderer_info');
@@ -137,10 +146,7 @@ export async function mist(canvas) {
     to(from, img, done) {
       goal = { img, done };
       if (busy) return;
-      const r = canvas.getBoundingClientRect();
-      const k = Math.min(1.5, devicePixelRatio);
-      canvas.width = Math.round(r.width * k);
-      canvas.height = Math.round(r.height * k);
+      fit();
       was = load(from);
       fog = dye = 0;
       back = 1;

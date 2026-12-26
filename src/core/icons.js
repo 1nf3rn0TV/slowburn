@@ -41,6 +41,7 @@ const ICONS = {
   "arrow-right": "<path stroke='none' d='M0 0h24v24H0z' fill='none' /><path d='M5 12l14 0' /><path d='M13 18l6 -6' /><path d='M13 6l6 6' />",
   "star": "<path stroke='none' d='M0 0h24v24H0z' fill='none' /><path d='M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245' />",
   "scissors": "<path stroke='none' d='M0 0h24v24H0z' fill='none' /><path d='M3 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0' /><path d='M3 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0' /><path d='M8.6 8.6l10.4 10.4' /><path d='M8.6 15.4l10.4 -10.4' />",
+  "loader-2": "<path stroke='none' d='M0 0h24v24H0z' fill='none' /><path d='M12 3a9 9 0 1 0 9 9' />",
 };
 
 export const icon = (name, cls = '') =>

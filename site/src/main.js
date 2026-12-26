@@ -226,23 +226,27 @@ function demo(el) {
     rest = setTimeout(() => delete frame.dataset.state, 1400);
   }
   function swap(next, id) {
-    const old = $('.spec img');
+    const olds = $$('.spec img'); // more than one while a fade is still under way
+    const old = olds.at(-1);
     const canvas = $('.spec canvas');
     if (!near && !('on' in canvas.dataset)) {
       next.dataset.lit = '';
-      old.replaceWith(next);
+      old.after(next);
+      olds.forEach((i) => i.remove());
       return settle();
     }
     if (!veil) {
       old.after(next);
       next.getBoundingClientRect(); // so that the fade starts from nothing
       next.dataset.lit = '';
-      setTimeout(() => old.remove(), 600);
+      setTimeout(() => olds.forEach((i) => i.remove()), 600);
       return settle();
     }
     veil.to(old, next, () => {
       next.dataset.lit = '';
-      old.replaceWith(next);
+      const before = $$('.spec img');
+      before.at(-1).after(next);
+      before.forEach((i) => i.remove());
       requestAnimationFrame(() => requestAnimationFrame(() => showing === id && delete canvas.dataset.on));
       if (showing === id) settle();
     });

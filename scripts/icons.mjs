@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 const names = ['moon', 'zzz', 'sun-low', 'bolt', 'player-track-next', 'headphones', 'door', 'device-speaker', 'vinyl', 'sunset-2', 'ripple', 'microphone-2',
   'player-play', 'player-pause', 'player-skip-forward', 'player-skip-back', 'plus', 'trash', 'rotate', 'brand-github', 'check', 'x', 'bookmark', 'music',
-  'brand-chrome', 'brand-edge', 'brand-firefox', 'download', 'upload', 'lock-open', 'feather', 'code', 'keyboard', 'chevron-down', 'music-off', 'brand-youtube', 'brand-spotify', 'brand-soundcloud', 'arrow-right', 'star', 'scissors'];
+  'brand-chrome', 'brand-edge', 'brand-firefox', 'download', 'upload', 'lock-open', 'feather', 'code', 'keyboard', 'chevron-down', 'music-off', 'brand-youtube', 'brand-spotify', 'brand-soundcloud', 'arrow-right', 'star', 'scissors', 'loader-2'];
 const out = names.map((n) => {
   const svg = readFileSync(`node_modules/@tabler/icons/icons/outline/${n}.svg`, 'utf8');
   const body = svg.slice(svg.indexOf('>', svg.indexOf('<svg')) + 1, svg.lastIndexOf('</svg>')).replace(/\s*\n\s*/g, '').trim();
