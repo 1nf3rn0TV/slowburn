@@ -1,0 +1,16 @@
+name: A site doesn't work
+description: Slowburn does nothing, does only part of its job, or breaks a player
+labels: [site]
+body:
+  - type: input
+    id: site
+    attributes: { label: Which site?, placeholder: open.spotify.com }
+    validations: { required: true }
+  - type: dropdown
+    id: browser
+    attributes: { label: Which browser?, options: [Chrome, Edge, Firefox, Another one] }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: What happens?, description: What you picked, what you heard, and what the panel says under the song. }
+    validations: { required: true }

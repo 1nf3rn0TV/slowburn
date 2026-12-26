@@ -1,0 +1,5 @@
+{
+  "chrome": { "name": "Chrome", "store": "Chrome Web Store", "url": null },
+  "edge": { "name": "Edge", "store": "Edge Add-ons", "url": null },
+  "firefox": { "name": "Firefox", "store": "Firefox Add-ons", "url": null }
+}
