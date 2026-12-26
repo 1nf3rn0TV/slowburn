@@ -61,14 +61,16 @@ Start at https://addons.mozilla.org/developers/addon/submit/distribution. In the
 | How to distribute | On this site |
 | Upload | `dist/slowburn-firefox.zip` |
 | Platforms | Firefox. Leave Firefox for Android unticked: it was never tried there. |
-| Do you need to submit source code? | Yes, `dist/slowburn-source.zip` |
-| Name, summary, description | The texts above |
+| Name, summary, description | The texts above. The form reads Markdown, so the capital headings become bold ones. |
+| Address | `slowburn-slowed-reverb` |
 | Experimental / requires payment | Leave both unticked |
 | Category | Photos, Music & Videos |
 | Support email | Leave empty, it would be public |
 | Support website | https://github.com/1nf3rn0TV/slowburn/issues |
 | Licence | MIT |
 | Privacy policy | Leave unticked. Mozilla asks for one only when data leaves the device, and none does. |
+| After Submit Version: do you need to submit source code? | Yes, `dist/slowburn-source.zip` |
+| After that, Manage Listing, Images | The icon and the three pictures, each with a caption |
 
 **Notes for the reviewer:**
 
@@ -79,6 +81,8 @@ Start at https://addons.mozilla.org/developers/addon/submit/distribution. In the
 > To test: play any YouTube video, open the panel from the toolbar, choose Slowed.
 
 Make the source archive from the same commit: `git archive --format=zip -o dist/slowburn-source.zip HEAD`
+
+Version 1.0.1 was submitted on 26 December 2026: https://addons.mozilla.org/developers/addon/slowburn-slowed-reverb/edit
 
 ## After approval
 
