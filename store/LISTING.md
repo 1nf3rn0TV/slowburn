@@ -14,7 +14,7 @@ Everything a store form asks for. The zips come from `npm run build`.
 **Support:** https://github.com/1nf3rn0TV/slowburn/issues
 **Privacy policy:** https://1nf3rn0tv.github.io/slowburn/privacy/
 
-**Pictures:** `1-presets.png`, `2-mixer.png`, `3-nightcore.png` (1280 x 800), `tile-440x280.png`, and `src/extension/icons/128.png`
+**Pictures:** `1-presets.png`, `2-mixer.png`, `3-nightcore.png` (1280 x 800), `tile-440x280.png`, `logo-300.png`, and `src/extension/icons/128.png`
 
 **Full description:**
 
@@ -52,6 +52,25 @@ Everything a store form asks for. The zips come from `npm run build`.
 **Remote code:** No.
 **Data collected:** None. Tick no category, then the three certifications.
 
+### Chrome Web Store, in order
+
+1. Open https://chrome.google.com/webstore/devconsole. The first time, it asks for the developer agreement, a one-time fee, a contact email and 2-step verification.
+2. **Items**, **Add new item**, upload `slowburn-chrome.zip`.
+3. **Store listing**: the full description above, category Entertainment, language English, `src/extension/icons/128.png` as the store icon, the three pictures as screenshots, `tile-440x280.png` as the small promo tile. Homepage and support addresses are above.
+4. **Privacy**: single purpose, the four reasons in the table, no remote code, no data, the three certifications, and the privacy policy address.
+5. **Distribution**: free, public, all regions.
+6. **Submit for review.**
+
+### Edge Add-ons, in order
+
+1. Open https://partner.microsoft.com/dashboard/microsoftedge/overview. A GitHub account works under Sign-in options. The first time, join the Microsoft Edge program as an individual. It is free.
+2. **Create new extension**, upload `slowburn-edge.zip`.
+3. **Availability**: public, all markets.
+4. **Properties**: category Entertainment, the website and support addresses above, no mature content.
+5. **Privacy**: the same answers as Chrome.
+6. **Store listing**, English: the full description, `logo-300.png`, `tile-440x280.png` and the three pictures. Search terms (seven at most): slowed and reverb, nightcore, 8D audio, bass boost, sped up, music speed, daycore.
+7. **Notes for certification**: "To test: play any YouTube video, open the panel from the toolbar, choose Slowed. No account is needed." Then **Publish**.
+
 ## Firefox Add-ons
 
 Start at https://addons.mozilla.org/developers/addon/submit/distribution. In the order the form asks:
@@ -82,7 +101,7 @@ Start at https://addons.mozilla.org/developers/addon/submit/distribution. In the
 
 Make the source archive from the same commit: `git archive --format=zip -o dist/slowburn-source.zip HEAD`
 
-Version 1.0.1 was submitted on 26 December 2026: https://addons.mozilla.org/developers/addon/slowburn-slowed-reverb/edit
+Version 1.1.0 was submitted on 26 December 2026 and replaces 1.0.1, which was never reviewed: https://addons.mozilla.org/developers/addon/slowburn-slowed-reverb/edit
 
 ## After approval
 

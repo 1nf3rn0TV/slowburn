@@ -15,4 +15,5 @@ const shot = async (size, path, tile) => {
 for (const s of [16, 32, 48, 128]) await shot(s, `src/extension/icons/${s}.png`, false);
 await shot(180, 'site/public/apple-touch-icon.png', true);
 await shot(512, 'site/public/icon-512.png', true);
+await shot(300, 'store/logo-300.png', true);
 await b.close();
